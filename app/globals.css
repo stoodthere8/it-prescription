@@ -1,0 +1,12 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+html { scroll-behavior: smooth; }
+body { @apply bg-paper text-ink font-sans antialiased; }
+h1, h2, h3 { @apply font-head font-black tracking-[-0.04em]; }
+:focus-visible { outline: 3px solid #3C1A47; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { animation: none !important; transition: none !important; } }
+.btn { @apply inline-flex min-h-[56px] items-center justify-center rounded-xl border-2 border-ink bg-lime px-8 text-lg font-bold text-ink disabled:opacity-40; }
+.btn-ghost { @apply inline-flex min-h-[52px] items-center justify-center rounded-xl border-2 border-ink px-6 text-base font-bold text-ink; }
+.chip { @apply inline-block rounded-full px-3 py-1 text-[13px] font-bold; }
+.skeleton { @apply animate-pulse rounded bg-line; }
