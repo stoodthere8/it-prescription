@@ -8,8 +8,8 @@ import { STAGES } from "@/lib/stages";
 import type { Answers, Case, Stage } from "@/lib/types";
 
 const ST: Stage[] = [1, 2, 3];
-const BANDS = ["#3C1A47", "#03061C", "#7A5C8E", "#555866"]; // 병목 패턴별 세로 띠 색 (패턴 순서대로 돌려 씀)
-const bandColor = (cardId: string | null) => (cardId ? BANDS[Math.max(0, cards.findIndex((c) => c.id === cardId)) % BANDS.length] : "#B9B9B4");
+const TINTS = ["#EFE7F4", "#E2EEF8", "#FBEFD6", "#E3F2E3", "#F9E3E3", "#E9E9F7"]; // 같은 병목 패턴은 같은 배경색 (패턴 순서대로 돌려 씀)
+const tintOf = (cardId: string | null) => (cardId ? TINTS[Math.max(0, cards.findIndex((c) => c.id === cardId)) % TINTS.length] : "#ECECE8");
 const host = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return ""; } };
 
 /** 단계 타이틀 → 굵은 바 위 노드 → 패턴별 세로 띠로 묶은 사례 카드. 진단 결과에 해당하는 패턴은 위로 올려 보라색으로 강조 */
@@ -40,7 +40,7 @@ export default function CaseRoadmap() {
     <section aria-labelledby="roadmap" className="mt-16">
       <h2 id="roadmap" className="text-3xl md:text-4xl">단계별 사례 {cases.length}건 한눈에 보기</h2>
       <p className="mt-3 max-w-2xl leading-7 text-mute">
-        {answers ? "진단 결과에 해당하는 병목을 각 단계 맨 위로 올려 보라색 카드로 표시했습니다." : "진단을 마치면 내 결과에 해당하는 병목이 각 단계 위로 올라오고 색으로 강조됩니다."} 병목마다 대표 사례 3건만 보여 드려요.
+        {answers ? "라임색이 내가 고른 단계예요. 내 답변에 해당한 병목은 각 단계 맨 위에 “내 고민” 표시와 함께 올려 두었습니다." : "진단을 마치면 내 답변에 해당하는 병목이 각 단계 맨 위로 올라옵니다."} 같은 색 묶음은 같은 병목 패턴이고, 병목마다 대표 사례 3건만 보여 드려요.
       </p>
 
       <div className="relative mt-10 grid gap-10 md:grid-cols-3 md:gap-6">
@@ -51,9 +51,9 @@ export default function CaseRoadmap() {
           return (
             <div key={s} className="relative pl-12 md:pl-0">
               <span aria-hidden className={`absolute left-0 top-3 md:hidden ${dot}`} />
-              <div className={`rounded-xl border-2 border-ink p-4 text-ink md:text-center ${here ? "bg-lime" : "bg-sand"}`}>
+              <div className={`rounded-xl p-4 text-ink md:text-center ${here ? "bg-lime" : "bg-sand"}`}>
                 <b className="text-lg">{s}단계 {STAGES[s].name}</b>
-                <p className="font-mono text-xs">{here ? "● 지금 여기 · " : ""}사례 {count}개</p>
+                <p className="font-mono text-xs">사례 {count}개</p>
               </div>
               <div aria-hidden className="relative mt-4 hidden h-8 md:block">
                 <div className={`absolute top-3 h-2 bg-ink ${i === 0 ? "left-1/2 -right-3 rounded-l-full" : i === 2 ? "-left-3 right-1/2 rounded-r-full" : "-inset-x-3"}`} />
@@ -65,15 +65,14 @@ export default function CaseRoadmap() {
                   const on = !!g.id && hit.has(g.id);
                   const card = g.id ? getCard(g.id) : null;
                   return (
-                    <div key={g.id ?? "none"} className="flex gap-3">
-                      <div aria-hidden className="w-2.5 flex-none rounded-full" style={{ background: bandColor(g.id) }} />
-                      <div className="min-w-0 flex-1">
-                        <p className="font-mono text-[11px] font-medium text-mute">병목 패턴</p>
-                        <h3 className="text-[22px] leading-[30px]"><span className={on ? "bg-[#E4D6EE] px-1 -ml-1 [box-decoration-break:clone]" : ""}>{card?.title ?? "병목 패턴 미정"}</span></h3>
-                        <p className="mb-3 mt-1.5 text-[12.5px] leading-[19px] text-mute">{card?.symptom ?? g.items[0].symptom}</p>
-                        <ul className="flex flex-col gap-3">{g.items.map((c) => <CaseItem key={c.id} c={c} on={on} />)}</ul>
-                        {g.id && g.total > 3 && <Link href={`/card/${g.id}`} className="mt-3 inline-block font-mono text-sm font-bold underline">이 병목의 사례 {g.total}건 보러 가기 →</Link>}
+                    <div key={g.id ?? "none"} className="rounded-2xl p-3" style={{ background: tintOf(g.id) }}>
+                      <div className="px-1 pb-3 pt-1">
+                        <p className="font-mono text-[11px] font-medium text-mute">병목 패턴{on ? " · 내 고민" : ""}</p>
+                        <h3 className="text-[22px] leading-[30px]">{card?.title ?? "병목 패턴 미정"}</h3>
+                        <p className="mt-1.5 text-[12.5px] leading-[19px] text-mute">{card?.symptom ?? g.items[0].symptom}</p>
                       </div>
+                      <ul className="flex flex-col gap-3">{g.items.map((c) => <CaseItem key={c.id} c={c} />)}</ul>
+                      {g.id && g.total > 3 && <Link href={`/card/${g.id}`} className="mt-3 inline-block px-1 font-mono text-sm font-bold underline">이 병목의 사례 {g.total}건 보러 가기 →</Link>}
                     </div>
                   );
                 })}
@@ -86,23 +85,23 @@ export default function CaseRoadmap() {
   );
 }
 
-function CaseItem({ c, on }: { c: Case; on: boolean }) {
+export function CaseItem({ c }: { c: Case }) {
   const pills = [sizeLabel(c), c.segment !== "미확인" ? c.segment : null, c.industry, c.model !== "미확인" ? c.model : null].filter(Boolean) as string[];
   const rest = c.result && c.result !== c.big ? c.result : "";
   const fromSrc = (u: string) => host(u);
   const src = fromSrc(c.sourceUrl);
   return (
-    <li className={`overflow-hidden rounded-xl border-2 ${on ? "border-violet bg-[#EFE7F4]" : "border-line bg-white"}`}>
+    <li className="overflow-hidden rounded-xl bg-white">
       <div className="flex flex-col gap-2.5 p-4">
-        <span className={`self-start rounded-md px-3 py-1 text-lg font-black leading-6 tracking-tight text-white ${on ? "bg-violet" : "bg-ink"}`}>{c.name}</span>
-        <div className="flex flex-wrap gap-1.5">{pills.map((p) => <span key={p} className={`rounded-full border px-2.5 text-xs leading-[18px] ${on ? "border-violet text-violet" : "border-mute text-mute"}`}>{p}</span>)}</div>
+        <span className="self-start rounded-md bg-ink px-3 py-1 text-lg font-black leading-6 tracking-tight text-white">{c.name}</span>
+        <div className="flex flex-wrap gap-1.5">{pills.map((p) => <span key={p} className="rounded-full bg-sand px-2.5 text-xs leading-[18px] text-mute">{p}</span>)}</div>
         {c.solution && <p className="text-base font-bold leading-6">{c.solution}</p>}
         <div className="flex gap-1.5">
-          <div className={`flex-1 rounded-lg p-2.5 ${on ? "bg-white/70" : "bg-sand"}`}><p className="font-mono text-xs font-medium text-mute">이전</p><p className="mt-1 text-[13px] leading-5">{c.symptom || "원문에 없음"}</p></div>
+          <div className="flex-1 rounded-lg bg-sand p-2.5"><p className="font-mono text-xs font-medium text-mute">이전</p><p className="mt-1 text-[13px] leading-5">{c.symptom || "원문에 없음"}</p></div>
           <span aria-hidden className="self-center text-xl font-black">→</span>
-          <div className="flex-1 rounded-lg bg-white p-2.5"><p className="font-mono text-xs font-medium text-mute">이후</p><p className="mt-1 text-sm font-black leading-5">{c.big || "원문에 없음"}</p>{rest && <p className="mt-1 text-[13px] leading-5">{rest}</p>}</div>
+          <div className="flex-1 rounded-lg bg-limetint p-2.5"><p className="font-mono text-xs font-medium text-mute">이후</p><p className="mt-1 text-sm font-black leading-5">{c.big || "원문에 없음"}</p>{rest && <p className="mt-1 text-[13px] leading-5">{rest}</p>}</div>
         </div>
-        <div className={`flex items-center gap-4 border-t pt-2 ${on ? "border-violet/40" : "border-line"}`}>
+        <div className="flex items-center gap-4 pt-1">
           <a href={c.sourceUrl || undefined} className="font-mono text-xs text-mute underline">출처 {src}{c.year ? ` · ${c.year}` : ""}</a>
           {c.flag && <b className="ml-auto text-lg font-black leading-none text-warn" title="확인 필요 (내부 표시)" aria-label="확인 필요">!</b>}
         </div>
